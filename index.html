@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>How Likely Is a U.S. Recession?</title>
+<style>
+  @font-face { font-family: "Public Sans"; font-weight: 400; font-style: normal; font-display: swap;
+               src: url("assets/fonts/PublicSans-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "Public Sans"; font-weight: 600; font-style: normal; font-display: swap;
+               src: url("assets/fonts/PublicSans-SemiBold.woff2") format("woff2"); }
+  @font-face { font-family: "Public Sans"; font-weight: 700; font-style: normal; font-display: swap;
+               src: url("assets/fonts/PublicSans-Bold.woff2") format("woff2"); }
+  :root {
+    --surface: #ffffff;
+    --ink: #1a1a19;
+    --ink-2: #4f4e4a;
+    --ink-3: #75746f;
+    --hairline: #e4e3de;
+    --accent: #1F5FBF;
+    --font: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--font);
+         font-size: 16px; line-height: 1.5; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 32px; }
+  h1 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 10px; font-weight: 600; color: var(--ink-2); }
+  h2 { font-size: 1.1rem; line-height: 1.3; margin: 0 0 2px; font-weight: 600; }
+  p { margin: 0 0 10px; }
+  a { color: var(--accent); }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center;
+              margin: 18px 0 14px; padding: 10px 0; border-top: 1px solid var(--hairline);
+              border-bottom: 1px solid var(--hairline); }
+  .control { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .control-label { font-size: 0.85rem; color: var(--ink-3); }
+  .seg { display: inline-flex; border: 1px solid #c9c8c2; border-radius: 6px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 0.9rem; background: var(--surface); color: var(--ink);
+                border: 0; border-left: 1px solid #c9c8c2; padding: 6px 12px; cursor: pointer;
+                min-height: 34px; }
+  .seg button:first-child { border-left: 0; }
+  .seg button:hover { background: #f2f1ed; }
+  /* Selected state: a tint and an ink underline bar, so the data stay the boldest thing on the page. */
+  .seg button[aria-pressed="true"] { background: #efeee9; font-weight: 600;
+                                     box-shadow: inset 0 -3px 0 var(--ink); }
+  .seg-pair { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { white-space: nowrap; }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .seg button[hidden] { display: none; }
+  #horizon-buttons button { display: flex; flex-direction: column; align-items: flex-start;
+                            gap: 1px; padding: 6px 14px; line-height: 1.2; text-align: left; }
+  .hz-label { white-space: nowrap; }
+  .hz-value { font-size: 0.8rem; color: var(--ink-3); }
+  #horizon-buttons button[aria-pressed="true"] .hz-value { color: var(--ink-2); font-weight: 400; }
+  .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px;
+            vertical-align: 0; }
+  .swatch-soft { background: var(--soft); }
+  .swatch-hard { background: var(--hard); margin-right: 7px; }
+  .control-hint { font-size: 0.85rem; color: var(--ink-3); }
+  .link-button { font: inherit; font-size: 0.85rem; color: var(--accent); background: none; border: 0;
+                 padding: 4px 0; text-decoration: underline; cursor: pointer; }
+  .link-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .episode-note { margin: 0 0 14px; padding-left: 10px; border-left: 3px solid var(--ink-3);
+                  color: var(--ink-2); font-size: 0.92rem; }
+
+  .answer { margin: 4px 0 18px; }
+  /* The one bold move: this month's soft-vs-hard reading, the paper's question, stated plainly.
+     Text stays ink; the data colors ride under the words as thick underlines. */
+  .reading { font-size: 1.75rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em;
+             max-width: none; margin: 0 0 20px; color: var(--ink); }
+  .k-soft, .k-hard { text-decoration: underline; text-decoration-thickness: 0.2em;
+                     text-underline-offset: 0.16em; text-decoration-skip-ink: none; }
+  .k-soft { text-decoration-color: var(--soft); }
+  .k-hard { text-decoration-color: var(--hard); }
+  /* The number runs in to the sentence it belongs to, so it never hangs as its own column. */
+  .headline { max-width: 66ch; margin: 0; color: var(--ink-2); line-height: 1.45; }
+  .hero { font-size: 1.6rem; color: var(--ink); margin-right: 0.15em; line-height: 1; font-weight: 700; letter-spacing: -0.02em;
+          font-variant-numeric: proportional-nums; }
+
+
+
+  .card { margin: 0 0 28px; }
+  .view-control { margin: 10px 0 2px; }
+  .subtitle { color: var(--ink-3); font-size: 0.9rem; margin-bottom: 4px; }
+  .chart { width: 100%; height: 420px; }
+  .note { font-size: 0.85rem; color: var(--ink-3); max-width: 80ch; }
+
+  details { margin: 0 0 24px; border-top: 1px solid var(--hairline); padding-top: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .table-wrap { max-height: 420px; overflow: auto; margin-top: 10px; border: 1px solid var(--hairline); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--hairline); }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  thead { position: sticky; top: 0; z-index: 1; }
+  thead th { background: #f6f5f1; font-weight: 600; }
+  thead tr:first-child th { font-weight: 400; color: var(--ink-3); border-bottom: 0; padding-bottom: 0;
+                            text-align: left; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+             clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  .about { border-top: 1px solid var(--hairline); padding-top: 14px; font-size: 0.92rem; color: var(--ink-2); }
+  .about h2 { font-size: 1rem; color: var(--ink); }
+  .downloads { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 4px 0 14px; }
+
+  @media (max-width: 640px) {
+    .reading { font-size: 1.4rem; }
+    .hero { font-size: 1.4rem; }
+    .chart { height: 340px; }
+    .seg button { padding: 6px 9px; }
+    #horizon-buttons button { padding: 6px 9px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="answer" aria-live="polite">
+    <!-- The page's question is spoken to screen readers; on screen the answer is the headline. -->
+    <h1 class="reading"><span class="sr-only">How likely is a U.S. recession? </span><span id="reading"></span></h1>
+    <div class="headline">
+      <span class="hero" id="hero-value"></span>
+      <span class="hero-text"><span id="hero-text"></span> <span id="hero-status"></span></span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <span class="control-label" id="horizon-label">Horizon</span>
+      <div class="seg" role="group" aria-labelledby="horizon-label" id="horizon-buttons"></div>
+    </div>
+    <div class="control">
+      <span class="control-label" id="period-label">Period</span>
+      <div class="seg-pair" role="group" aria-labelledby="period-label" id="period-buttons">
+        <div class="seg">
+        <button type="button" data-period="all" aria-pressed="true">Full history</button>
+        <button type="button" data-period="5y">Last 5 years</button>
+        </div>
+        <div class="seg">
+        <button type="button" data-period="2001" aria-pressed="false">2001</button>
+        <button type="button" data-period="2008" aria-pressed="false">2007–09</button>
+        <button type="button" data-period="2011" aria-pressed="false">2011–12</button>
+        <button type="button" data-period="2022" aria-pressed="false">2022 to now</button>
+        </div>
+      </div>
+    </div>
+    <span class="control-hint" id="zoom-hint">Drag across either chart to zoom in.</span>
+    <button type="button" class="link-button" id="zoom-reset" hidden>Reset zoom</button>
+  </div>
+
+  <p class="episode-note" id="episode-note" aria-live="polite" hidden></p>
+
+  <section class="card">
+    <h2 id="prob-title"></h2>
+    <div class="subtitle">Percent. Shaded areas are NBER recessions.</div>
+    <div class="chart" id="prob-chart" role="img" aria-labelledby="prob-title" aria-describedby="prob-desc"></div>
+    <p class="sr-only" id="prob-desc"></p>
+    <p class="note">A reading above 25 percent is a warning, not a certainty: warnings passed without
+      a recession in 2011 and, at 12 months, through much of 2022–2024. They were most reliable when
+      weak soft data were backed by weak hard data.</p>
+  </section>
+
+  <section class="card">
+    <h2 id="shap-title"></h2>
+    <div class="subtitle">Contribution of each group of indicators to the forecast, in log odds.</div>
+    <div class="control view-control">
+      <span class="control-label" id="view-label">Groups</span>
+      <div class="seg" role="group" aria-labelledby="view-label" id="view-buttons">
+        <button type="button" data-view="two" aria-pressed="true"><span class="swatch swatch-soft" aria-hidden="true"></span><span class="swatch swatch-hard" aria-hidden="true"></span>Soft vs. hard data</button>
+        <button type="button" data-view="six">All six groups</button>
+      </div>
+    </div>
+    <div class="chart" id="shap-chart" role="img" aria-labelledby="shap-title" aria-describedby="shap-desc"></div>
+    <p class="sr-only" id="shap-desc"></p>
+    <p class="note">Areas above zero raise the forecast relative to the model's baseline; areas below
+      lower it. The line is the total. Hard data combine the yield curve, real activity, inflation,
+      other financial conditions, and housing.</p>
+  </section>
+
+  <details id="table-details">
+    <summary id="table-summary">Show the data for this horizon</summary>
+    <div class="table-wrap"><table id="data-table"></table></div>
+  </details>
+
+  <section class="about">
+    <h2>About these forecasts</h2>
+    <p>This page shows the probability that the U.S. economy will be in recession within the next 1,
+      3, 6, or 12 months, estimated each month from hard economic data and soft indicators of
+      sentiment and uncertainty, following
+      <a href="https://doi.org/10.24148/wp2026-14" target="_blank" rel="noopener">Petrosky-Nadeau,
+      Sung, and Wilson (2026)</a>.</p>
+    <p>Each month's forecast is the probability that at least one month in the stated window falls
+      within an NBER-dated recession. The model is an elastic-net logit estimated on factors that
+      summarize real-time hard economic data (FRED-MD vintages) and soft indicators drawn from surveys,
+      news, and policy uncertainty. It is re-estimated each month using only the data available at
+      that point, and past forecasts are not revised. Hard data come from the FRED-MD vintage available
+      on each date; the soft indicators use their current histories, which are treated as unrevised.</p>
+    <p>The contributions chart shows Shapley values, which split each month's forecast, in log odds,
+      among the groups of indicators. Because the scale is log odds, the same contribution moves the
+      probability more when the forecast is near 50 percent than when it is near 0 or 100.</p>
+    <p>The latest data are through August 2026. The page is updated monthly.</p>
+    <div class="downloads">
+      <a href="data/recession_probabilities.csv" download>Download probabilities (CSV)</a>
+      <a href="data/shapley_contributions.csv" download>Download Shapley contributions (CSV)</a>
+    </div>
+    <p>Source: Nicolas Petrosky-Nadeau, Yeji Sung, and Daniel J. Wilson, "Do Vibes Predict Recessions?
+      Evidence from a Big-Data Forecasting Framework," Federal Reserve Bank of San Francisco Working
+      Paper 2026-14. The views expressed here are those of the authors and do not necessarily reflect
+      the views of the Federal Reserve Bank of San Francisco or the Board of Governors of the Federal Reserve System.</p>
+  </section>
+</main>
+<script src="assets/plotly-basic.min.js"></script>
+<script src="data/latest.js?v=2026-08"></script>
+<script src="assets/charts.js?v=2026-08"></script>
+</body>
+</html>
